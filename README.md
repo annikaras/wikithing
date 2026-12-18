@@ -5,18 +5,17 @@
   </picture>
 </p>
 
-<table align="right" width="300">
+**WikiThing** is an offline [Wikipedia](https://en.wikipedia.org/wiki/Wikipedia) reader for the [Spotify Car Thing](https://en.wikipedia.org/wiki/Car_Thing). Pressing the knob opens a random article and turning it scrolls the page. The articles are stored on the device, so it works without a network connection. Pages are text only and styled like Wikipedia.
+
+WikiThing also has a speedrunning game called **Race**, a **search** that works with the knob, and a dark **Night Shift** mode for reading at night.
+
+<table align="center">
   <tr><th colspan="2" align="center">WikiThing</th></tr>
   <tr><td colspan="2" align="center"><img src="docs/screens/reading-light.png" width="280" alt="WikiThing showing the Lighthouse article"><br><sub>Reading an article on the Car Thing</sub></td></tr>
   <tr><td><b>Articles</b></td><td>49,167</td></tr>
   <tr><td><b>Last updated</b></td><td>December 2026 (v1.0)</td></tr>
   <tr><td><b>Platform</b></td><td><a href="https://en.wikipedia.org/wiki/Car_Thing">Spotify Car Thing</a></td></tr>
 </table>
-<img src="docs/spacer.png" align="right" width="14" alt="">
-
-**WikiThing** is an offline [Wikipedia](https://en.wikipedia.org/wiki/Wikipedia) reader for the [Spotify Car Thing](https://en.wikipedia.org/wiki/Car_Thing). Pressing the knob opens a random article and turning it scrolls the page. The articles are stored on the device, so it works without a network connection. Pages are text only and styled like Wikipedia.
-
-WikiThing also has a speedrunning game called **Race**, a **search** that works with the knob, and a dark **Night Shift** mode for reading at night.
 
 <table data-toc>
 <tr><td>
@@ -50,7 +49,7 @@ Press the knob to open a random article and turn it to scroll. The back button t
 
 [Button 2](#controls) cycles through three text sizes, and [button 4](#controls) jumps to the next section heading.
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/keys/reading-dark.png"><img src="docs/keys/reading-light.png" width="640" alt="Reading controls: knob press opens a random article, knob turn scrolls, back goes to the previous article, button 2 changes text size, button 4 jumps to the next heading"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/keys/reading-dark.png"><img src="docs/keys/reading-light.png" width="100%" alt="Reading controls: knob press opens a random article, knob turn scrolls, back goes to the previous article, button 2 changes text size, button 4 jumps to the next heading"></picture></p>
 
 ### Display modes
 
@@ -88,11 +87,13 @@ Start articles always have plenty of links, and target articles always have seve
 - Make the top 5 and you get to enter your initials.
 - Search doesn't work during a race.
 
-| Start | Racing | Recap |
-| :---: | :---: | :---: |
-| <img src="docs/screens/race-start.png" alt="Race start page"> | <img src="docs/screens/race-playing.png" alt="Racing, with the target bar"> | <img src="docs/screens/race-recap.png" alt="Race recap"> |
-| **Your path** | **Initials** | **Leaderboards** |
-| <img src="docs/screens/race-recap-path.png" alt="Your path and the shortest route"> | <img src="docs/screens/initials.png" alt="Entering initials"> | <img src="docs/screens/leaderboard.png" alt="Leaderboards"> |
+| Start | Racing |
+| :---: | :---: |
+| <img src="docs/screens/race-start.png" alt="Race start page"> | <img src="docs/screens/race-playing.png" alt="Racing, with the target bar"> |
+| **Recap** | **Your path** |
+| <img src="docs/screens/race-recap.png" alt="Race recap"> | <img src="docs/screens/race-recap-path.png" alt="Your path and the shortest route"> |
+| **Initials** | **Leaderboards** |
+| <img src="docs/screens/initials.png" alt="Entering initials"> | <img src="docs/screens/leaderboard.png" alt="Leaderboards"> |
 
 ### Search
 
@@ -107,17 +108,17 @@ Start articles always have plenty of links, and target articles always have seve
   <img src="docs/buttons-light.png" alt="The Car Thing's controls: button 1 Race, button 2 text size, button 3 display mode, button 4 next heading, button 5 search, knob to scroll or open a random article, back button for the previous article, and the touchscreen for links" width="100%">
 </picture>
 
-| Control | Reading | Race |
-| --- | --- | --- |
-| **Knob press** | Random article | Start, choose, play again |
-| **Knob turn** | Scroll | Scroll, or move between buttons |
-| **Tap a blue link** | Open it | Move to it |
-| **Back (under the knob)** | Previous article | Undo a step (counts as a click) |
-| **Button 1** | Open race mode | End the race |
-| **Button 2** | Text size | Text size |
-| **Button 3** | Light → Dark → Night Shift | Same |
-| **Button 4** | Next section heading | Same |
-| **Button 5** | Search | (off during races) |
+| Control | What it does |
+| --- | --- |
+| **Knob press** | Random article. In Race: start, choose, play again |
+| **Knob turn** | Scroll. In Race: also moves between buttons |
+| **Tap a blue link** | Open the article |
+| **Back** | Previous article. In Race: undoes a step, but counts as a click |
+| **Button 1** | Start or end a race |
+| **Button 2** | Text size |
+| **Button 3** | Light, Dark, Night Shift |
+| **Button 4** | Next heading |
+| **Button 5** | Search (off during races) |
 
 Apart from tapping links, everything can be done with the knob and buttons.
 
@@ -145,7 +146,9 @@ Then download `wikipedia_en_top_nopic_<date>.zim` (about 2.6 GB) from [Kiwix](ht
 ### 2. Build the articles
 
 ```sh
-python3 tools/build_corpus.py ~/Downloads/wikipedia_en_top_nopic_2026-09.zim app/data --budget-mb 1600
+python3 tools/build_corpus.py \
+  ~/Downloads/wikipedia_en_top_nopic_2026-09.zim \
+  app/data --budget-mb 1600
 ```
 
 This takes 30 to 60 minutes and prints the final size at the end, about 720 MB for the top articles. `--budget-mb` sets a size limit. If the articles don't all fit, it keeps a random selection that does.
