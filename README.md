@@ -188,7 +188,7 @@ The first command backs up the original app to your desktop. Copying takes a cou
 The Car Thing shows a picture at power-on, before WikiThing loads. `boot-logo/` can replace it with "WikiThing", white on black.
 
 > [!WARNING]
-> This writes to the Car Thing's boot logo area. If the write is interrupted, for example by unplugging the cable, the Car Thing may not start until it's reflashed. The installer checks the data before and after writing and restores the old picture if anything doesn't match. Keep your backup.
+> Don't unplug the Car Thing while this runs. If the write is cut off, it may not start until it's reflashed. The installer checks its work and puts the old picture back if anything is off.
 
 ```sh
 cd boot-logo
