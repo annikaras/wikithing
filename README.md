@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.png">
-    <img src="docs/banner-light.png" alt="WikiThing: The Free Encyclopedia, offline on a Spotify Car Thing" width="100%">
+    <img src="docs/banner-light.png" alt="WikiThing: Offline Wikipedia for Spotify Car Thing" width="100%">
   </picture>
 </p>
 
@@ -10,14 +10,15 @@
   <tr><td colspan="2" align="center"><img src="docs/screens/reading-light.png" width="280" alt="WikiThing showing the Lighthouse article"><br><sub>Reading an article on the Car Thing</sub></td></tr>
   <tr><td><b>Developer</b></td><td>annikaras</td></tr>
   <tr><td><b>Initial release</b></td><td>v1.0, December 2026</td></tr>
-  <tr><td><b>Platform</b></td><td>Spotify Car Thing (community firmware with adb)</td></tr>
+  <tr><td><b>Platform</b></td><td><a href="https://en.wikipedia.org/wiki/Car_Thing">Spotify Car Thing</a> (community firmware with adb)</td></tr>
   <tr><td><b>Written in</b></td><td>JavaScript, Python</td></tr>
   <tr><td><b>Articles</b></td><td>49,167 (English Wikipedia's top articles)</td></tr>
   <tr><td><b>Size</b></td><td>about 720 MB on the device</td></tr>
   <tr><td><b>License</b></td><td>MIT</td></tr>
 </table>
+<img src="docs/spacer.png" align="right" width="28" height="470" alt="">
 
-**WikiThing** is an offline, text-only Wikipedia reader for the Spotify Car Thing. Pressing the knob opens a random article, and turning it scrolls the page. It has no images, no ads and no network connection: tens of thousands of articles live on the device itself, laid out in Wikipedia's own style for the Car Thing's 4-inch, 800 × 480 screen.
+**WikiThing** is an offline, text-only Wikipedia reader for the [Spotify Car Thing](https://en.wikipedia.org/wiki/Car_Thing). Pressing the knob opens a random article, and turning it scrolls the page. It has no images, no ads and no network connection: tens of thousands of articles live on the device itself, laid out in Wikipedia's own style for the Car Thing's 4-inch, 800 × 480 screen.
 
 Beyond reading, WikiThing includes **Race**, a Wikipedia speedrunning game in which the player gets from one article to another using only the links inside them; a knob-driven **search**; and three display modes, including a warm, dim **Night Shift** for reading in bed.
 
@@ -37,7 +38,15 @@ Beyond reading, WikiThing includes **Race**, a Wikipedia speedrunning game in wh
 
 ### Reading
 
-Articles are shown the way Wikipedia shows them: titles and section headings in Linux Libertine, body text in Lato, blue links and purple visited links. Tables, infoboxes, references, footnotes and hidden editor notes are stripped, leaving clean prose. Links that point to another article on the device stay blue and open it with a tap; links to articles that aren't included become plain text, so there are no dead ends.
+WikiThing carries English Wikipedia's **top articles**: Kiwix's selection of the 50,000 most-read articles, of which 49,167 make it onto the device. The full English Wikipedia has nearly 7 million articles and wouldn't come close to fitting in the Car Thing's 4 GB of storage. The top articles fit in about 720 MB, and they're the ones people actually look up, from countries and scientists to films and sports teams. Because popular articles tend to link to each other, most links on a page lead to another article on the device, which is also what makes Race possible.
+
+Tables, infoboxes, references, footnotes and hidden editor notes are stripped, leaving clean prose:
+
+- **Tables and infoboxes** are built for wide screens. On an 800 × 480 display they would need sideways scrolling, and the knob only scrolls up and down.
+- **References and footnotes** point to books, papers and websites that can't be opened offline, and they would take up a large share of the storage.
+- **Hidden editor notes** are messages left in the source for Wikipedia's editors (for example, asking them not to change a spelling). Wikipedia never shows them to readers, so WikiThing doesn't either.
+
+Blue links work the same as on Wikipedia: tap one to open that article, and links to articles you've already read turn purple. Where Wikipedia would show a red link to a missing page, WikiThing shows plain text instead, so a link that looks clickable always leads somewhere.
 
 Button 4 jumps to the next section heading, and button 2 cycles through three text sizes.
 
@@ -74,6 +83,11 @@ The fifth top button opens search. There's no keyboard: as with initials, you tu
 <p align="center"><img src="docs/screens/search.png" width="420" alt="Search, typing LIG"></p>
 
 ## Controls
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/buttons-dark.png">
+  <img src="docs/buttons-light.png" alt="The Car Thing's controls: button 1 Race, button 2 text size, button 3 display mode, button 4 next heading, fifth button search, knob to scroll or open a random article, back button for the previous article, and the touchscreen for links" width="100%">
+</picture>
 
 | Control | Reading | Race |
 | --- | --- | --- |
