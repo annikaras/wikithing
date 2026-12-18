@@ -1,0 +1,9 @@
+# Built article data (made on your own computer from a Kiwix ZIM)
+app/data/
+*.zim
+# Boot logo images (contain your device's own pictures)
+*.img
+logo-checksums.txt
+__pycache__/
+.DS_Store
+.linux-libertine.ttf
