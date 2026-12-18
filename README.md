@@ -16,7 +16,7 @@
   <tr><td><b>Size</b></td><td>about 720 MB on the device</td></tr>
   <tr><td><b>License</b></td><td>MIT</td></tr>
 </table>
-<img src="docs/spacer.png" align="right" width="28" height="470" alt="">
+<img src="docs/spacer.png" align="right" width="24" alt="">
 
 **WikiThing** is an offline, text-only Wikipedia reader for the [Spotify Car Thing](https://en.wikipedia.org/wiki/Car_Thing). Pressing the knob opens a random article, and turning it scrolls the page. It has no images, no ads and no network connection: tens of thousands of articles live on the device itself, laid out in Wikipedia's own style for the Car Thing's 4-inch, 800 × 480 screen.
 
