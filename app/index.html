@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>WikiThing</title>
+<!-- WikiThing v1.0 -->
+<style>
+@font-face{font-family:"Linux Libertine";src:url(fonts/linux-libertine-regular.woff2) format("woff2")}
+@font-face{font-family:Lato;font-weight:400;font-style:normal;src:url(fonts/lato-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Lato;font-weight:400;font-style:italic;src:url(fonts/lato-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:Lato;font-weight:700;font-style:normal;src:url(fonts/lato-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Lato;font-weight:700;font-style:italic;src:url(fonts/lato-latin-700-italic.woff2) format("woff2")}
+
+/* Wikipedia (Vector 2022) styling, scaled up for a 4-inch 800x480 screen. */
+:root{
+  --bg:#fff; --ink:#202122; --sub:#54595d; --rule:#a2a9b1; --line:#c8ccd1; --link:#36c;
+  --size:22px;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Lato,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Linux Libertine","Georgia","Times",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:var(--sans);color:var(--ink)}
+
+#screen{position:absolute;left:0;top:0;width:800px;height:480px;background:var(--bg);overflow:hidden;transform-origin:0 0}
+#scroller{position:absolute;top:0;right:14px;bottom:0;left:0;overflow-y:scroll;overflow-x:hidden;scrollbar-width:none}
+#scroller::-webkit-scrollbar{display:none}
+#page{padding:22px 36px 48px 40px;transition:opacity .16s ease;font-size:var(--size)}
+#page.fading{opacity:0}
+
+h1{font-family:var(--serif);font-weight:normal;font-size:1.8em;line-height:1.375;margin:0 0 .25em;padding:0;border-bottom:1px solid var(--rule);color:#000;overflow-wrap:break-word}
+.kicker{font-size:.875em;color:var(--sub);margin:.4em 0 .9em}
+#body{line-height:1.6}
+#body p{margin:.5em 0 1em}
+#body h2{font-family:var(--serif);font-weight:normal;font-size:1.5em;line-height:1.375;margin:1em 0 .25em;padding:0;border-bottom:1px solid var(--rule);color:#000}
+#body h3{font-weight:bold;font-size:1.2em;line-height:1.6;margin:.3em 0 0;padding-top:.5em}
+#body ul,#body ol{margin:.3em 0 0 1.6em}
+#body ul{list-style:square}
+#body li{margin-bottom:.1em}
+#body blockquote{margin:1em 0;padding:0 1.6em;border-left:4px solid #eaecf0;overflow:hidden}
+#body b{font-weight:bold}
+#body a{color:var(--link);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:2px}
+#body a.visited{color:#795cb2}
+#body a:active,#body a.tapped{text-decoration:underline;background:#eaf3ff}
+.end{margin-top:2em;padding-top:.75em;border-top:1px solid var(--line);font-size:.7em;line-height:1.5;color:var(--sub)}
+.end strong{color:var(--ink)}
+
+/* Scroll position, styled like a plain grey scrollbar. */
+#rail{position:absolute;right:4px;top:4px;bottom:4px;width:6px}
+#thumb{position:absolute;left:0;width:6px;border-radius:3px;background:#c8ccd1;top:0;height:20%;transition:top .08s linear}
+
+#toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:8px 14px;border-radius:2px;background:#202122;color:#fff;font:15px/1 var(--sans);opacity:0;transition:opacity .25s}
+#toast.show{opacity:1}
+
+
+/* ---------- Race mode (game.js), same Wikipedia look ---------- */
+#hud{display:none;position:absolute;top:0;left:0;right:0;height:36px;z-index:4;background:#f8f9fa;border-bottom:1px solid var(--rule);font:15px/36px var(--sans);color:var(--ink);padding:0 18px 0 40px;white-space:nowrap;overflow:hidden}
+#hud .lbl{color:var(--sub)}
+#hud b{font-weight:bold}
+#hud .right{float:right}
+#hud .right span{margin-left:16px}
+body.racing #scroller{top:36px}
+body.racing #rail{top:40px}
+#game{display:none;position:absolute;top:0;left:0;right:0;bottom:0;z-index:5;background:var(--bg);overflow-y:scroll;scrollbar-width:none}
+#game::-webkit-scrollbar{display:none}
+.gpage{padding:22px 36px 40px 40px;font-size:19px;line-height:1.5}
+.gpage h1{font-size:1.75em}
+.gpage h2{font-family:var(--serif);font-weight:normal;font-size:1.4em;line-height:1.375;margin:.9em 0 .3em;border-bottom:1px solid var(--rule);color:#000}
+.gpage p{margin:.5em 0 .8em}
+.help{color:var(--sub);font-size:.85em}
+.muted{color:var(--sub)}
+.warn{background:#fee7e6;border:1px solid #d33;padding:.5em .8em}
+.notice{background:#eaf3ff;border:1px solid #a3bfe7;padding:.5em .8em}
+.wikitable{border-collapse:collapse;background:#f8f9fa;color:var(--ink);border:1px solid var(--rule);margin:.6em 0 1em;width:100%}
+.wikitable th,.wikitable td{border:1px solid var(--rule);padding:.25em .55em;text-align:left;vertical-align:top}
+.wikitable th{background:#eaecf0;font-weight:bold}
+.wikitable .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wikitable.stats th{width:55%}
+.wikitable.menu tr.pick th{width:22%;font-size:1.05em}
+.wikitable.menu tr.pick td,.wikitable.menu tr.pick th{padding:.55em .7em}
+.wikitable.menu tr.sel td,.wikitable.menu tr.sel th{background:#eaf3ff;box-shadow:inset 0 0 0 0 transparent}
+.wikitable.menu tr.sel th{border-left:4px solid var(--link)}
+.wikitable.menu .who{font-weight:bold;margin-left:.3em}
+.wikitable.path,.wikitable.board{font-size:.9em}
+.btns{margin:1em 0 .4em}
+.btn{display:inline-block;min-height:44px;line-height:42px;padding:0 18px;margin:0 10px 10px 0;border:1px solid var(--rule);border-radius:2px;background:#f8f9fa;color:var(--ink);font:bold 17px/42px var(--sans);text-decoration:none;cursor:pointer}
+.btn.primary{background:var(--link);border-color:var(--link);color:#fff}
+.btn.destructive{background:#d33;border-color:#d33;color:#fff}
+.btn.focus{border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link),0 0 0 3px #a3bfe7}
+.btn.primary.focus,.btn.destructive.focus{box-shadow:inset 0 0 0 1px #fff,0 0 0 3px #a3bfe7}
+.tabs{border-bottom:1px solid var(--rule);margin:.2em 0 .6em;height:44px}
+.tab{display:inline-block;height:44px;line-height:44px;padding:0 16px;margin-right:4px;color:var(--link);font:16px/44px var(--sans);cursor:pointer}
+.tab.on{color:var(--ink);border-bottom:3px solid var(--ink);font-weight:bold}
+#gpanel{display:none;position:absolute;z-index:8}
+#gpanel.dialog{top:50%;left:50%;width:520px;margin-left:-260px;transform:translateY(-50%);background:var(--bg);border:1px solid var(--rule);border-radius:2px;box-shadow:0 2px 2px 0 rgba(0,0,0,.25),0 0 0 400px rgba(255,255,255,.65);font-family:var(--sans)}
+#gpanel .dhead{padding:12px 18px;font-weight:bold;font-size:18px;border-bottom:1px solid #eaecf0}
+#gpanel .dbody{padding:6px 18px;font-size:17px}
+#gpanel .dfoot{padding:10px 8px 2px 18px;border-top:1px solid #eaecf0;text-align:right}
+.slots{text-align:center;margin:6px 0 4px}
+.slot{display:inline-block;width:76px;margin:0 8px;text-align:center}
+.slot .ch{font:44px/64px var(--serif);border:1px solid var(--rule);background:#f8f9fa;color:#000}
+.slot.on .ch{border:2px solid var(--link);background:#eaf3ff}
+.slot .arrow{display:block;height:34px;line-height:34px;color:var(--link);font-size:18px;cursor:pointer}
+
+/* ---------- Dark mode (button 3), Wikipedia night-mode colours ---------- */
+html.dark{--bg:#101418;--ink:#eaecf0;--sub:#a2a9b1;--rule:#54595d;--line:#404244;--link:#88a3e8}
+html.dark h1,html.dark #body h2,html.dark .gpage h2,html.dark .slot .ch{color:#f8f9fa}
+html.dark #body blockquote{border-left-color:#404244}
+html.dark #body a.visited{color:#a799cd}
+html.dark #body a:active,html.dark #body a.tapped{background:#1b223d}
+html.dark #thumb{background:#54595d}
+html.dark #toast{background:#eaecf0;color:#101418}
+html.dark #hud,html.dark #gpanel .lhead{background:#1a1d21}
+html.dark .wikitable{background:#1a1d21}
+html.dark .wikitable th{background:#27292d}
+html.dark .wikitable.menu tr.sel td,html.dark .wikitable.menu tr.sel th{background:#1b223d}
+html.dark .notice{background:#1b223d;border-color:#3c4a85}
+html.dark .warn{background:#3d1b1b;border-color:#d33}
+html.dark .btn{background:#202122;color:var(--ink);border-color:#72777d}
+html.dark .btn.primary{background:#36c;border-color:#36c;color:#fff}
+html.dark .btn.destructive{background:#d33;border-color:#d33;color:#fff}
+html.dark .btn.focus{border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link),0 0 0 3px #3c4a85}
+html.dark .btn.primary.focus,html.dark .btn.destructive.focus{box-shadow:inset 0 0 0 1px #101418,0 0 0 3px #3c4a85}
+html.dark #gpanel.dialog{box-shadow:0 2px 2px 0 rgba(0,0,0,.5),0 0 0 400px rgba(16,20,24,.7)}
+html.dark #gpanel .dhead{border-bottom-color:#404244}
+html.dark #gpanel .dfoot{border-top-color:#404244}
+html.dark .slot .ch{background:#1a1d21}
+html.dark .slot.on .ch{background:#1b223d}
+html.dark .tab.on{border-bottom-color:var(--ink)}
+
+/* ---------- Night Shift (button 3, after dark) ----------
+   Candle-coloured (~1900K) and dim: every colour has its blue channel at or
+   near zero, text sits around 4.5-6:1 contrast (readable, but well below dark
+   mode's 15:1 so it glows less), and the background is near black. */
+html.night{--bg:#0a0500;--ink:#b8630a;--sub:#8f4c08;--rule:#381e03;--line:#241302;--link:#eb5800}
+html.night h1,html.night #body h2,html.night .gpage h2,html.night .slot .ch,html.night #body b{color:#d6730c}
+html.night #body blockquote{border-left-color:#381e03}
+html.night #body a.visited{color:#b24300}
+html.night #body a:active,html.night #body a.tapped{background:#2a1100}
+html.night #thumb{background:#381e03}
+html.night #toast{background:#2a1600;color:#d6730c}
+html.night #hud{background:#110900}
+html.night .wikitable{background:#110900}
+html.night .wikitable th{background:#1c0f00}
+html.night .wikitable.menu tr.sel td,html.night .wikitable.menu tr.sel th{background:#2a1100}
+html.night .notice{background:#2a1100;border-color:#5a2a00}
+html.night .warn{background:#2a0800;border-color:#8a2a00}
+html.night .btn{background:#140a00;color:var(--ink);border-color:#4a2700}
+html.night .btn.primary{background:#8a3a00;border-color:#8a3a00;color:#f09a20}
+html.night .btn.destructive{background:#7a1e00;border-color:#7a1e00;color:#f09a20}
+html.night .btn.focus{border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link),0 0 0 3px #5a2a00}
+html.night .btn.primary.focus,html.night .btn.destructive.focus{box-shadow:inset 0 0 0 1px #0a0500,0 0 0 3px #5a2a00}
+html.night #gpanel.dialog{box-shadow:0 2px 2px 0 rgba(0,0,0,.6),0 0 0 400px rgba(10,5,0,.78)}
+html.night #gpanel .dhead,html.night #gpanel .dfoot{border-color:#241302}
+html.night .slot .ch{background:#110900}
+html.night .slot.on .ch{background:#2a1100}
+
+/* ---------- Search (5th top button): knob-entry like the initials screen ---------- */
+#search{display:none;position:absolute;top:0;left:0;right:0;bottom:0;z-index:9;background:var(--bg);font-family:var(--sans);color:var(--ink)}
+.shead{padding:14px 36px 0 40px}
+.shead .sh1{font-size:34px;margin:0 0 8px}
+.sfield{height:104px;white-space:nowrap;overflow:hidden}
+.stext{display:inline-block;vertical-align:middle;font:32px/56px var(--sans);letter-spacing:.06em;color:var(--ink)}
+.sfield.done .stext{border-bottom:2px solid var(--link)}
+.sslot{display:inline-block;vertical-align:middle;width:58px;margin-left:4px;text-align:center}
+.sarrow{display:block;height:24px;line-height:24px;color:var(--link);font-size:15px;cursor:pointer}
+.sch{display:block;height:56px;line-height:54px;font:34px/54px var(--serif);border:2px solid var(--link);background:#eaf3ff;color:#000;cursor:pointer}
+.sch.cmd{font-family:var(--sans);font-size:26px;color:var(--link)}
+.slist{list-style:none;margin:0;padding:0 0 0 0;border-top:1px solid var(--line);height:232px;overflow:hidden}
+.slist li{height:46px;line-height:46px;padding:0 24px 0 36px;border-left:4px solid transparent;border-bottom:1px solid var(--line);font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--link)}
+.slist .sres{cursor:pointer}
+.slist .sres b{font-weight:bold}
+.slist .sres.sel{background:#eaf3ff;border-left-color:var(--link)}
+.slist .smsg{color:var(--sub);border-bottom:0}
+.sfoot{position:absolute;left:40px;right:36px;bottom:4px;height:54px}
+.sfoot .btn{margin:0 10px 0 0}
+html.dark .sch{background:#1b223d;color:#f8f9fa}
+html.dark .slist .sres.sel{background:#1b223d}
+html.night .sch{background:#2a1100;color:#d6730c}
+html.night .slist .sres.sel{background:#2a1100}
+
+/* Preview chrome (only shown off-device). */
+#preview{display:none}
+body.preview{background:#0b0b0b}
+body.preview #screen{border-radius:6px;box-shadow:0 0 0 10px #222,0 10px 40px rgba(0,0,0,.6)}
+body.preview #preview{display:flex;position:fixed;left:0;right:0;bottom:0;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom));font:600 15px/1 system-ui,-apple-system,sans-serif}
+#preview button{background:#26231e;color:#ebe4d6;border:0;border-radius:12px;padding:14px 4px;font:inherit;min-width:36px;margin:0 2px}
+#preview button.main{background:#36c;color:#fff;padding:14px 12px}
+#hint{position:fixed;left:0;right:0;top:12px;text-align:center;color:#6f685c;font:12px/1.4 system-ui,-apple-system,sans-serif;display:none}
+body.preview #hint{display:block}
+</style>
+</head>
+<body>
+<div id="hint">Car Thing preview, true 800×480 layout</div>
+<div id="screen">
+  <div id="scroller"><div id="page">
+    <h1 id="title">Loading…</h1>
+    <div class="kicker" id="kicker">From Wikipedia, the free encyclopedia</div>
+    <div id="body"></div>
+  </div></div>
+  <div id="rail"><div id="thumb"></div></div>
+  <div id="hud"><span class="lbl">Target:</span> <b id="hudTarget"></b><span class="right"><span id="hudTime">0:00.0</span><span id="hudClicks">0 clicks</span></span></div>
+  <div id="game"></div>
+  <div id="gpanel"></div>
+  <div id="search"></div>
+  <div id="toast"></div>
+</div>
+<div id="preview">
+  <button id="pBack" aria-label="Back">Back</button>
+  <button id="pUp" aria-label="Turn knob left">◀</button>
+  <button id="pDown" aria-label="Turn knob right">▶</button>
+  <button id="pClick" class="main" aria-label="Press knob">Press</button>
+  <button id="p1" aria-label="Button 1">1</button>
+  <button id="p2" aria-label="Button 2">2</button>
+  <button id="p3" aria-label="Button 3">3</button>
+  <button id="p4" aria-label="Button 4">4</button>
+  <button id="pM" aria-label="Fifth top button">⌕</button>
+</div>
+
+<script src="fflate.js"></script>
+<script>
+/* Knob + buttons on Car Thing web firmware (Thing Labs / DeskThing / Nocturne):
+   knob turn  -> "wheel" event, deltaX ±53 per detent
+   knob click -> keydown "Enter"
+   back       -> keydown "Escape"
+   presets    -> keydown "1".."4", top-right "m"                              */
+var CFG = {
+  stepPx: 90,          // scroll per knob detent
+  knobDir: 1,          // set to -1 if turning right scrolls the wrong way
+  historyMax: 50,
+  shardCacheMax: 4,
+  textSizes: [19, 22, 26]   // button 1 cycles text size
+};
+
+var M = null, cache = {}, order = [], pending = {}, hist = [], cur = null, busy = false;
+var sizeIdx = 1;
+var visited = {};
+var $ = function(id){ return document.getElementById(id); };
+var scroller = $("scroller"), page = $("page");
+
+window.WIKI_SHARD = function(n, list){
+  cache[n] = list; order.push(n);
+  while (order.length > CFG.shardCacheMax) { var old = order.shift(); if (!pending[old]) delete cache[old]; }
+  if (pending[n]) { pending[n].forEach(function(f){ f(list); }); delete pending[n]; }
+};
+
+function loadScript(src, onerr){
+  var s = document.createElement("script"); s.src = src; s.async = true;
+  s.onerror = onerr; s.onload = function(){ s.remove(); };
+  document.head.appendChild(s);
+}
+function getShard(n, cb){
+  if (cache[n]) return cb(cache[n]);
+  if (pending[n]) return pending[n].push(cb);
+  pending[n] = [cb];
+  loadScript("data/s" + ("0000" + n).slice(-5) + ".js", function(){ delete pending[n]; toast("Couldn’t read shard " + n); busy = false; });
+}
+
+function randomId(){
+  var id; do { id = Math.floor(Math.random() * M.count); } while (cur && id === cur.id && M.count > 1);
+  return id;
+}
+
+function show(id, pushHist){
+  if (busy) return; busy = true;
+  var s = Math.floor(id / M.shardSize), k = id % M.shardSize;
+  page.classList.add("fading");
+  getShard(s, function(list){
+    var a = list[k];
+    setTimeout(function(){
+      if (pushHist && cur) { hist.push(cur.id); if (hist.length > CFG.historyMax) hist.shift(); }
+      cur = { id: id, title: a[0] };
+      visited[id] = true;
+      $("title").textContent = a[0];
+      $("body").innerHTML = markVisited(decode(a[1])) +
+        '<div class="end">Source: ' + esc(M.source) +
+        (M.date ? " (" + esc(M.date) + ")" : "") +
+        '<br>Text is available under the Creative Commons Attribution-ShareAlike 4.0 License.</div>';
+      if (anim !== null) { cancelAnimationFrame(anim); anim = null; }
+      scroller.scrollTop = 0; target = 0; updateRail();
+      page.classList.remove("fading");
+      busy = false;
+      if (window.Game) Game.onShown(id);
+    }, 120);
+  });
+}
+var utf8 = new TextDecoder("utf-8");
+function decode(body){
+  if (M.enc !== "deflate-base64") return body;
+  var bin = atob(body), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return utf8.decode(fflate.inflateSync(bytes));
+}
+function markVisited(h){
+  return h.replace(/<a data-i="(\d+)">/g, function(m, i){ return visited[i] ? '<a data-i="' + i + '" class="visited">' : m; });
+}
+/* Tap a blue link to open that article (touchscreen). */
+$("body").addEventListener("click", function(e){
+  var el = e.target;
+  while (el && el !== this && !(el.tagName === "A" && el.hasAttribute("data-i"))) el = el.parentNode;
+  if (!el || el === this) return;
+  e.preventDefault();
+  if (window.Game && Game.onLink(parseInt(el.getAttribute("data-i"), 10))) return;
+  el.classList.add("tapped");
+  show(parseInt(el.getAttribute("data-i"), 10), true);
+});
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+function next(){ if (M) show(randomId(), true); }
+function back(){
+  if (!hist.length) return toast("No earlier article");
+  show(hist.pop(), false);
+}
+
+/* Smooth knob scrolling: accumulate a target, ease toward it. */
+var target = 0, anim = null;
+function scrollStep(dir){
+  var max = scroller.scrollHeight - scroller.clientHeight;
+  if (anim === null) target = scroller.scrollTop;
+  target = Math.max(0, Math.min(max, target + dir * CFG.stepPx));
+  if (anim === null) anim = requestAnimationFrame(tick);
+}
+function tick(){
+  var d = target - scroller.scrollTop;
+  if (Math.abs(d) < 1) { scroller.scrollTop = target; anim = null; updateRail(); return; }
+  var stepv = d * 0.28;
+  if (Math.abs(stepv) < 1.5) stepv = d > 0 ? Math.min(d, 1.5) : Math.max(d, -1.5);
+  scroller.scrollTop += stepv; updateRail();
+  anim = requestAnimationFrame(tick);
+}
+/* Button 4: jump to the next section heading (wraps to the top after the last). */
+function nextHeading(){
+  var hs = document.querySelectorAll("#body h2, #body h3, #body .end");
+  var pos = (anim === null ? scroller.scrollTop : target) + 12;
+  var max = scroller.scrollHeight - scroller.clientHeight;
+  var atEnd = (anim === null ? scroller.scrollTop : target) >= max - 2;
+  for (var i = 0; i < hs.length && !atEnd; i++) {
+    var y = hs[i].offsetTop - 10;
+    if (y > pos && y > 0) {
+      if (anim === null) target = scroller.scrollTop;
+      target = Math.min(max, y);
+      if (anim === null) anim = requestAnimationFrame(tick);
+      if (y > max) toast("Last section");
+      return;
+    }
+  }
+  if (anim === null) target = scroller.scrollTop;
+  target = 0; if (anim === null) anim = requestAnimationFrame(tick);
+  toast("Back to the top");
+}
+/* Button 3: light / dark mode, remembered between restarts. */
+var THEMES = ["light", "dark", "night"], THEME_NAMES = { light: "Light mode", dark: "Dark mode", night: "Night Shift" };
+function setTheme(mode, quiet){
+  if (THEMES.indexOf(mode) < 0) mode = "light";
+  var root = document.documentElement;
+  root.classList.toggle("dark", mode !== "light");      // Night Shift builds on dark mode
+  root.classList.toggle("night", mode === "night");
+  try { localStorage.setItem("wikithing.theme", mode); } catch (e) {}
+  if (!quiet) toast(THEME_NAMES[mode]);
+}
+function currentTheme(){
+  var r = document.documentElement.classList;
+  return r.contains("night") ? "night" : r.contains("dark") ? "dark" : "light";
+}
+/* Button 3 cycles Light -> Dark -> Night Shift -> Light, remembered between restarts. */
+function toggleTheme(){ setTheme(THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length]); }
+try { setTheme(localStorage.getItem("wikithing.theme") || "light", true); } catch (e) {}
+function updateRail(){
+  var h = scroller.scrollHeight, c = scroller.clientHeight, rail = $("rail").clientHeight;
+  var th = Math.max(24, rail * Math.min(1, c / h));
+  var p = h > c ? scroller.scrollTop / (h - c) : 0;
+  $("thumb").style.height = th + "px";
+  $("thumb").style.top = (p * (rail - th)) + "px";
+}
+scroller.addEventListener("scroll", function(){ if (anim === null) updateRail(); });
+
+var toastT;
+function toast(msg){ var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove("show"); }, 1400); }
+
+function cycleSize(){
+  sizeIdx = (sizeIdx + 1) % CFG.textSizes.length;
+  document.documentElement.style.setProperty("--size", CFG.textSizes[sizeIdx] + "px");
+  try { localStorage.setItem("wikithing.size", sizeIdx); } catch (e) {}
+  updateRail(); toast("Text size " + (sizeIdx + 1) + " of " + CFG.textSizes.length);
+}
+
+/* Input */
+window.addEventListener("wheel", function(e){
+  e.preventDefault();
+  var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  if (!d) return;
+  var dir = Math.sign(d) * CFG.knobDir;
+  if (window.Search && Search.isOpen()) { Search.onWheel(dir); return; }
+  if (window.Game && Game.onWheel(dir)) return;
+  scrollStep(dir);
+}, { passive: false });
+function press(key){ window.dispatchEvent(new KeyboardEvent("keydown", { key: key })); }
+window.addEventListener("keydown", function(e){
+  if (window.Search && Search.isOpen() && Search.onKey(e.key)) { e.preventDefault(); return; }
+  if (window.Game && Game.onKey(e.key)) { e.preventDefault(); return; }
+  switch (e.key) {
+    case "Enter": case " ": e.preventDefault(); next(); break;
+    case "Escape": case "Backspace": e.preventDefault(); back(); break;
+    case "ArrowDown": case "ArrowRight": e.preventDefault(); scrollStep(1); break;
+    case "ArrowUp": case "ArrowLeft": e.preventDefault(); scrollStep(-1); break;
+    case "2": cycleSize(); break;   // button 2: text size (button 1 is race mode, in game.js)
+    case "3": toggleTheme(); break;
+    case "4": nextHeading(); break;
+    case "m": case "M": if (window.Search) Search.open(); break;
+  }
+});
+
+/* Preview mode when not on the 800x480 device. */
+var onDevice = (innerWidth === 800 && innerHeight === 480) || location.hash === "#device";
+function fit(){
+  if (onDevice) return;
+  var pad = 16, top = 34, bottom = 84;
+  var sc = Math.min((innerWidth - pad * 2 - 20) / 800, (innerHeight - top - bottom - 20) / 480, 1.25);
+  var w = 800 * sc, h = 480 * sc;
+  var el = $("screen");
+  el.style.transform = "scale(" + sc + ")";
+  el.style.left = Math.round((innerWidth - w) / 2) + "px";
+  el.style.top = Math.round(top + (innerHeight - top - bottom - h) / 2) + "px";
+}
+if (!onDevice) {
+  document.body.classList.add("preview");
+  addEventListener("resize", fit); fit();
+  var wheel = function(dir){ window.dispatchEvent(new WheelEvent("wheel", { deltaX: 53 * dir * CFG.knobDir, cancelable: true })); };
+  $("pBack").onclick = function(){ press("Escape"); };
+  $("pUp").onclick = function(){ wheel(-1); };
+  $("pDown").onclick = function(){ wheel(1); };
+  $("pClick").onclick = function(){ press("Enter"); };
+  $("p1").onclick = function(){ press("1"); };
+  $("p2").onclick = function(){ press("2"); };
+  $("p3").onclick = function(){ press("3"); };
+  $("p4").onclick = function(){ press("4"); };
+  $("pM").onclick = function(){ press("m"); };
+}
+
+try { var s = +localStorage.getItem("wikithing.size"); if (s >= 0 && s < CFG.textSizes.length && localStorage.getItem("wikithing.size") !== null) { sizeIdx = s; document.documentElement.style.setProperty("--size", CFG.textSizes[s] + "px"); } } catch (e) {}
+
+function start(){
+  if (!window.WIKI_MANIFEST || !WIKI_MANIFEST.count) { $("title").textContent = "No articles found"; $("body").innerHTML = "<p>Put the output of build_corpus.py in the <i>data</i> folder next to this page.</p>"; return; }
+  M = WIKI_MANIFEST; next();
+}
+if (window.WIKI_MANIFEST) start();
+else {
+  var ms = document.createElement("script");
+  ms.src = "data/manifest.js"; ms.onload = start; ms.onerror = start;
+  document.head.appendChild(ms);
+}
+</script>
+<script src="game.js"></script>
+<script src="search.js"></script>
+</body>
+</html>
